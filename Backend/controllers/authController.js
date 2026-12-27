@@ -3,11 +3,12 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
+  return jwt.sign({ id: String(id) }, process.env.JWT_SECRET, { expiresIn: "30d", algorithm: "HS256" });
 };
 
 export const registerUser = async (req, res) => {
-  const { username, email, phone, password } = req.body;
+  const { username, email, phone, password } = req.body || {};
+  if (![username,email,phone,password].every(v => typeof v === "string" && v.trim()) || email.length > 254 || username.length > 100 || phone.length > 30 || Buffer.byteLength(password) > 72) return res.status(400).json({message:"Invalid registration details"});
 
   try {
     const existing = await User.findOne({ email });
@@ -23,17 +24,19 @@ export const registerUser = async (req, res) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ message: "Registration failed", error });
+    if (error.code === 11000) return res.status(400).json({ message: "Email already exists" });
+    res.status(500).json({ message: "Registration failed" });
   }
 };
 
 
 export const loginUser = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string" || email.length > 254 || Buffer.byteLength(password) > 72) return res.status(400).json({message:"Invalid login details"});
 
   try {
     const user = await User.findOne({ email });
-    if (!user) return res.status(401).json({ message: "User not found" });
+    if (!user) return res.status(401).json({ message: "Invalid credentials" });
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(401).json({ message: "Invalid credentials" });
@@ -47,7 +50,6 @@ export const loginUser = async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ message: "Login failed", error });
+    res.status(500).json({ message: "Login failed" });
   }
 };

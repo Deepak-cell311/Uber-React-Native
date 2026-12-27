@@ -39,6 +39,7 @@ const HomeScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
+          <TouchableOpacity onPress={() => navigation.navigate("DemoRide")} style={{padding:16,backgroundColor:"#ccebdc",borderRadius:8,margin:10}}><Text style={{color:"#111",fontWeight:"700"}}>Try fictional demo ride (no maps needed)</Text></TouchableOpacity>
           <ServiceBox />
 
 

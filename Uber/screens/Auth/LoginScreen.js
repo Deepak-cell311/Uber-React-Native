@@ -1,3 +1,4 @@
+import {API_URL} from '../../services/demoRideApi';
 import { useState } from 'react';
 import {
   View,
@@ -13,7 +14,7 @@ import {
   Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRouter } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
 import { Eye, EyeOff } from 'lucide-react-native';
 import Colors from '../../constants/Colors';
 import Strings from '../../constants/Strings';
@@ -21,7 +22,6 @@ import { useAuth } from '../../AuthContext/AuthContext';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 export default function Login({ setUser }) {
-  const router = useRouter();
   const navigation = useNavigation();
 
   const [email, setEmail] = useState('');
@@ -59,7 +59,7 @@ export default function Login({ setUser }) {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://192.168.139.125:5000/api/auth/login', {
+      const response = await fetch(API_URL + '/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -76,7 +76,7 @@ export default function Login({ setUser }) {
         Toast.show({
           type: ALERT_TYPE.SUCCESS,
           title: 'Login Successful',
-          textBody: 'You have been logged out.',
+          textBody: 'Success.',
         });
         console.log("Login successfully");
 
@@ -182,7 +182,7 @@ export default function Login({ setUser }) {
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => router.push('/forgot-password')}>
+            <TouchableOpacity onPress={() => setLoginError('Password recovery is not implemented in this demo.')}>
               <Text style={styles.forgotPasswordText}>Forgot password?</Text>
             </TouchableOpacity>
 
