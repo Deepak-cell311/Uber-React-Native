@@ -3,7 +3,7 @@ import Colors from "../constants/Colors";
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View, Pressable, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Navigation } from "lucide-react-native";
-import { useNavigation } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 
 export default function WelcomeScreen() {
     const [isPressed, setIsPressed] = useState(false);

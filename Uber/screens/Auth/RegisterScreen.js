@@ -1,14 +1,14 @@
+import {API_URL} from '../../services/demoRideApi';
 import { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRouter } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Colors from '../../constants/Colors';
 import Strings from '../../constants/Strings';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 export default function Login() {
-  const router = useRouter();
   const navigation = useNavigation();
 
   const [username, setUsername] = useState('');
@@ -44,7 +44,7 @@ export default function Login() {
   const handleRegister = async () => {
     setIsLoading(true)
     try {
-      const response = await fetch('http://192.168.139.125:5000/api/auth/register', {
+      const response = await fetch(API_URL + '/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, password, phone }),
@@ -55,11 +55,11 @@ export default function Login() {
         setLoginError(data.message || 'Something went wrong');
       } else {
         // Save token or navigate
-        console.log("Registered:", data);
+        navigation.navigate("Login");
         Toast.show({
           type: ALERT_TYPE.SUCCESS,
           title: 'Register Successful',
-          textBody: 'You have been logged out.',
+          textBody: 'Success.',
         });
       }
 
@@ -175,7 +175,7 @@ export default function Login() {
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => router.push('/forgot-password')}>
+            <TouchableOpacity onPress={() => setLoginError('Password recovery is not implemented in this demo.')}>
               <Text style={styles.forgotPasswordText}>Forgot password?</Text>
             </TouchableOpacity>
 
