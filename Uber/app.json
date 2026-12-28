@@ -20,12 +20,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-       "config": {
-        "googleMaps": {
-          "apiKey": "AIzaSyAOVYRIgupAurZup5y1PRh8Ismb1A3lLao&libraries"
-        }
-      },
-
       "edgeToEdgeEnabled": true
     },
     "web": {

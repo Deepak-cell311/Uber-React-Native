@@ -31,8 +31,10 @@ yarn-error.*
 *.pem
 
 # local env files
-# .env*.local
+# Ignore private environment files; retain only the documented template.
 .env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo

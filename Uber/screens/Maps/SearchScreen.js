@@ -1,6 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Image, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Image, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, Callout, Circle, Polyline } from 'react-native-maps';
+import Constants from 'expo-constants';
+import { nativeMapAvailability } from '../../utils/mapAvailability';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from "lucide-react-native";
 import polyline from '@mapbox/polyline';
@@ -14,7 +16,7 @@ const SearchScreen = ({ navigation, route }) => {
     const sheetRef = useRef(null);
 
     const { distance, origin, destination } = route.params || {};
-    console.log(distance, origin, destination);
+    const map = nativeMapAvailability(Platform.OS, Constants.expoConfig?.extra?.nativeMaps);
 
     const [region, setRegion] = useState(null);
     const [routeCoordinates, setRouteCoordinates] = useState([]);
@@ -43,8 +45,9 @@ const SearchScreen = ({ navigation, route }) => {
     };
 
     const fetchPlacesDirection = async () => {
+        if (!map.enabled || !GO_MAP_PRO_API_KEY?.trim() || !origin || !destination) return;
         try {
-            const response = await axios.get(`https://maps.gomaps.pro/maps/api/directions/json?destination=${destination}&origin=${origin}&key=${GO_MAP_PRO_API_KEY}`);
+            const response = await axios.get("https://maps.gomaps.pro/maps/api/directions/json", { params: { destination, origin, key: GO_MAP_PRO_API_KEY } });
 
             const encodedPolyline = response.data.routes[0]?.overview_polyline.points;
             const points = polyline.decode(encodedPolyline);
@@ -69,7 +72,7 @@ const SearchScreen = ({ navigation, route }) => {
 
 
         } catch (error) {
-            console.error("Error fetching places direction:", error);
+            console.warn("Directions unavailable.");
         }
     }
 
@@ -79,8 +82,8 @@ const SearchScreen = ({ navigation, route }) => {
 
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: '#060606' }}>
-            <MapView
-                provider={PROVIDER_GOOGLE}
+            {map.enabled ? <MapView
+                provider={map.google ? PROVIDER_GOOGLE : undefined}
                 style={{ flex: 1 }}
                 region={region}
                 onPress={() => sheetRef.current?.snapToIndex(1)} // Tap anywhere on map
@@ -125,7 +128,7 @@ const SearchScreen = ({ navigation, route }) => {
                     strokeColor="rgba(255,0,0,0.5)"
                 />
 
-            </MapView>
+            </MapView> : <View style={{ flex: 1, padding: 20 }}><Text style={{ color: "#fff" }}>Native map not configured. Return to Home to try the fictional demo ride without map keys.</Text></View>}
 
             <ScrollView style={[styles.rideContainer, { paddingHorizontal: 20 }]} keyboardShouldPersistTaps="handled">
                 <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} keyboardVerticalOffset={80}>
