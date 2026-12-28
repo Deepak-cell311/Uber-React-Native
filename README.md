@@ -33,6 +33,29 @@ Requirements: Node.js 20+, MongoDB local instance (or authorized test database),
 4. Launch the Expo client on a compatible device or emulator. Existing map screens may need their optional map key; the fictional demo needs none. Register with fictional details such as Demo User / demo@example.invalid / 0000000000 and a unique disposable password. Log in.
 5. Home → **Try fictional demo ride (no maps needed)**. Select two places → Get local estimate → Confirm demo ride. Simulate start and completion, or cancel while requested. Open Activity and refresh; select any ride to resume it. Log in as another fictional account to verify separate history.
 
+### Optional legacy map configuration (SDK 53)
+
+The fictional ride workflow remains independent of maps and does not need any key. The previously tracked native Google Maps credential-like value was removed from `Uber/app.json` (not from historical commits). If genuine, the owner needs to rotate/revoke it and inspect provider usage; no credential was validated or used here.
+
+- Leave `GOOGLE_MAPS_ANDROID_API_KEY`, `GOOGLE_MAPS_IOS_API_KEY`, and `GO_MAP_PRO_API_KEY` blank in your private local environment for the fictional demo.
+- If you already have an authorized restricted native Maps SDK key, supply it through local `Uber/.env` or the private native build environment. `app.config.js` injects SDK 53's `android.config.googleMaps.apiKey` or `ios.config.googleMapsApiKey` only when nonblank. Keep keys out of source and logs. The public extra manifest contains only boolean availability flags. Android native maps are hidden when not configured; iOS uses its default Apple provider unless separately configured for Google. Native changes require a fresh native build, not just an OTA JS update.
+- Native map keys are recoverable from a shipped binary. Use separate platform keys restricted to the relevant Maps SDK and Android package + signing SHA-1 or iOS bundle ID; never use server credentials. Do not enable billing or purchase services for the demo. Expo Go and actual custom native builds can differ. See [Expo app configuration](https://docs.expo.dev/versions/latest/config/app/) for the native configuration fields.
+- Legacy autocomplete/distance/directions requests use a separate optional third-party key (the existing `GO_MAP_PRO_API_KEY`); missing keys disable requests and show a fallback path back to the fictional ride. Requests pass inputs as parameters, not interpolated query strings; errors are logged without the request URL or key. That client-side key is also extractable from JS and must not be a server secret. No new external provider or live map service was added or tested. The unused PlanRide screen still has a placeholder Places integration and is not part of the verified demo.
+- `Uber/.gitignore` now excludes `.env` and environment variants while preserving `.env.example`. Build artifacts, credentials and generated native directories containing real keys must remain private. If reverting, do not resurrect the removed literal: keep blank map config and the no-map demo until independently tested.
+
+Config regression tests: after frozen Yarn install, from `Uber`, run `node --test tests/maps*.test.cjs`. Six tests passed on the local review candidate (28 Dec 2026):
+
+| Test | Verified result |
+|---|---|
+| No keys in static config | Android and iOS key fields absent |
+| Empty/whitespace keys | Android map disabled; iOS default provider |
+| Synthetic platform keys | Separate key paths and boolean-only metadata |
+| Unsupported platform | Map disabled; truthy strings not accepted |
+| Actual Expo CLI public config | Flags accurate; synthetic native values absent from manifest |
+| Actual locked native config plugins | Synthetic Android manifest metadata and iOS plist inserted, then removed with blank input |
+
+Frozen Yarn Classic 1.22.22 install with scripts disabled passed after network retry; two dependency peer warnings. Production Expo SDK 53 Android Hermes export passed (3094 modules, 60 assets, 6.24 MB); iOS Hermes export passed (3091 modules, 59 assets, 6.23 MB). Run with blank map keys and `EXPO_OFFLINE=1 CI=1`: `npx expo export --platform android --output-dir dist`, then `npx expo export --platform ios --output-dir dist/ios`. No old literal found in candidate working source or either export. This is JS/Hermes compilation, not a native APK/IPA/device runtime test. No map provider calls, real keys, real MongoDB, real trips, payments, or production deployment were tested.
+
 ## Architecture and API
 
 ```

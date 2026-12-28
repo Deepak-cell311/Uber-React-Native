@@ -12,13 +12,12 @@ const LocationInputScreen = ({ navigation }) => {
     const [focusedInput, setFocusedInput] = useState(null);;
 
     const fetchSuggestions = async (input) => {
-        if (!input) return;
+        if (!input || !GO_MAP_PRO_API_KEY?.trim()) return;
         try {
-            const url = `https://maps.gomaps.pro/maps/api/place/queryautocomplete/json?input=${input}&key=${GO_MAP_PRO_API_KEY}`;
-            const res = await axios.get(url);
+            const res = await axios.get("https://maps.gomaps.pro/maps/api/place/queryautocomplete/json", { params: { input, key: GO_MAP_PRO_API_KEY } });
             setSuggestions(res.data?.predictions || []);
         } catch (err) {
-            console.error("Autocomplete error:", err);
+            console.warn("Autocomplete unavailable.");
         }
     };
 
@@ -32,19 +31,16 @@ const LocationInputScreen = ({ navigation }) => {
     };
 
     const handleSubmit = async () => {
-        if (!origin || !destination) return;
+        if (!origin || !destination || !GO_MAP_PRO_API_KEY?.trim()) return;
         setLoading(true);
         try {
-            const url = `https://maps.gomaps.pro/maps/api/distancematrix/json?destinations=${destination}&origins=${origin}&key=${GO_MAP_PRO_API_KEY}`;
-            const response = await axios.get(url);
+            const response = await axios.get("https://maps.gomaps.pro/maps/api/distancematrix/json", { params: { destinations: destination, origins: origin, key: GO_MAP_PRO_API_KEY } });
 
             const distance = response.data?.rows?.[0]?.elements?.[0]?.distance?.text || 'N/A';
-            console.log('Distance:', distance);
-            console.log('response: ', response.data);
 
             navigation.navigate('Search', { distance, origin, destination });
         } catch (err) {
-            console.error('Distance fetch failed:', err);
+            console.warn('Distance lookup unavailable.');
         } finally {
             setLoading(false);
         }
@@ -107,7 +103,8 @@ const LocationInputScreen = ({ navigation }) => {
                 />
             )}
 
-            <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={loading}>
+            {!GO_MAP_PRO_API_KEY?.trim() && <View style={{ marginTop: 16 }}><Text style={{ color: "#ccc" }}>Optional directions are not configured. Return to Home for the fictional demo ride.</Text><TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()}><Text style={{ color: "#00cc99", marginTop: 8 }}>Go back</Text></TouchableOpacity></View>}
+            <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={loading || !GO_MAP_PRO_API_KEY?.trim()}>
                 {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Get Your Ride</Text>}
             </TouchableOpacity>
 
